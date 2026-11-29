@@ -11,6 +11,7 @@
 | Development Environment | Windows + VS Code |
 | Language | Python / MicroPython |
 | PC Simulator | Pygame |
+| Interim Embedded Simulator | Wokwi with MicroPython, ESP32-DevKitC V4 (`board-esp32-devkit-c-v4`), and GPIO pushbuttons |
 | Hardware | M5Stack CoreS3 (ESP32-S3) |
 | Firmware | UIFlow 2 MicroPython |
 | Controller | M5Stack FACES Gamepad3 |
@@ -530,6 +531,12 @@ Recommend the next development milestone.
 - Add game registry.
 - Support game switching.
 - Add additional games.
+
+### Before Milestone 4 — Wokwi GPIO Input
+
+- While CoreS3 hardware is unavailable, simulate an ESP32-DevKitC V4 (`board-esp32-devkit-c-v4`) with pushbuttons wired to GPIO in Wokwi.
+- Use a platform adapter to read the buttons in MicroPython and verify that they map to shared input actions such as `jump`, `confirm`, and `back`.
+- Verify the CoreS3 display, FACES Gamepad3, and UIFlow 2 firmware on real hardware when available.
 
 ### Milestone 4 — CoreS3 Integration
 
