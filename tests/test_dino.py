@@ -50,9 +50,13 @@ def test_collision_stops_score_and_movement():
     game.obstacles = [float(game.PLAYER_X)]
     game.update(0.01, set())
     assert game.game_over
-    state = (game.score, game.player_y, list(game.obstacles))
+    score = game.score
+    player_y = game.player_y
+    obstacles = list(game.obstacles)
     game.update(1, {"jump"})
-    assert (game.score, game.player_y, game.obstacles) == state
+    assert game.score == score
+    assert game.player_y == player_y
+    assert game.obstacles == obstacles
 
 
 def test_jump_clears_obstacle_and_large_step_does_not_tunnel():

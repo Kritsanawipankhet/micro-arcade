@@ -107,7 +107,7 @@ def test_empty_menu_is_safe():
 
 
 def test_scrolling_and_menu_rendering():
-    manager, launcher = setup(9)
+    _, launcher = setup(9)
     press(launcher, "up")
     assert launcher.selected == 8
     assert launcher.offset == 3

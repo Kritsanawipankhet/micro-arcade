@@ -1,5 +1,6 @@
-from machine import Pin
 from time import ticks_diff, ticks_ms
+
+from machine import Pin
 
 from contracts.input import Input
 

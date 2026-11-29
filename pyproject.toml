@@ -11,3 +11,7 @@ dev = ["pytest>=8,<10"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+extend-exclude = ["wokwi/ili9341.py", "wokwi/build"]
+force-exclude = true

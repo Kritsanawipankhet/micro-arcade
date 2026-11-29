@@ -7,7 +7,6 @@ from core.game_manager import GameManager
 from games.dino.game import DinoGame
 from scenes.launcher import Launcher
 
-
 REPORT_FPS = True
 
 
@@ -34,9 +33,9 @@ def main():
                 now = ticks_ms()
                 elapsed = ticks_diff(now, report_started)
                 if elapsed >= 1000:
-                    print("FPS: %.1f | display update avg: %.2f ms" % (
-                        frames * 1000 / elapsed, render_us / frames / 1000
-                    ))
+                    fps = frames * 1000 / elapsed
+                    avg_ms = render_us / frames / 1000
+                    print(f"FPS: {fps:.1f} | display update avg: {avg_ms:.2f} ms")
                     report_started = now
                     frames = 0
                     render_us = 0

@@ -1,7 +1,6 @@
 import ast
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 FORBIDDEN = {"pygame", "M5", "machine", "esp32", "esp", "network", "socket",
              "dataclasses", "abc", "typing", "asyncio"}

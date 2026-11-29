@@ -1,9 +1,9 @@
-from framebuf import FrameBuffer, RGB565
-from machine import Pin, SPI
 from time import ticks_diff, ticks_us
 
+from framebuf import RGB565, FrameBuffer
 from ili9341 import Display as ILI9341
 from ili9341 import color565
+from machine import SPI, Pin
 
 from contracts.display import Display
 
@@ -19,8 +19,13 @@ class WokwiDisplay(Display):
         # GPIO 19 is a button. Use an unwired input for the SPI read line.
         spi = SPI(2, baudrate=10_000_000, sck=Pin(18), mosi=Pin(23), miso=Pin(35))
         self._lcd = ILI9341(
-            spi, cs=Pin(21), dc=Pin(22), rst=Pin(4),
-            width=self.WIDTH, height=self.HEIGHT, rotation=90,
+            spi,
+            cs=Pin(21),
+            dc=Pin(22),
+            rst=Pin(4),
+            width=self.WIDTH,
+            height=self.HEIGHT,
+            rotation=90,
         )
         self._previous = []
         self._current = []
@@ -41,7 +46,7 @@ class WokwiDisplay(Display):
 
     def text(self, value, x, y, color):
         if 0 <= x < self.WIDTH and 0 <= y <= self.HEIGHT - 8:
-            visible = str(value)[:(self.WIDTH - x) // 8]
+            visible = str(value)[: (self.WIDTH - x) // 8]
             if visible:
                 self._current.append(
                     (x, y, x + len(visible) * 8, y + 8, self._color(color), visible)
@@ -51,7 +56,7 @@ class WokwiDisplay(Display):
     def _color(rgb):
         color = color565(*rgb)
         # MicroPython stores RGB565 little-endian. The panel reads high byte first.
-        return ((color & 0xff) << 8) | (color >> 8)
+        return ((color & 0xFF) << 8) | (color >> 8)
 
     def _mark(self, command):
         left, top, right, bottom, _, _ = command
@@ -63,7 +68,7 @@ class WokwiDisplay(Display):
     def _draw_strip(self, left, top, right):
         width = right - left
         bottom = top + self.TILE
-        pixels = self._pixels[:width * self.TILE * 2]
+        pixels = self._pixels[: width * self.TILE * 2]
         frame = FrameBuffer(pixels, width, self.TILE, RGB565)
         frame.fill(0)
         for x, y, x_end, y_end, color, value in self._current:
@@ -75,19 +80,22 @@ class WokwiDisplay(Display):
                 frame.text(value, x - left, y - top, color)
         self._lcd.draw_sprite(pixels, left, top, width, self.TILE)
 
+    def _mark_changed_commands(self):
+        for previous, current in zip(self._previous, self._current):
+            if previous != current:
+                self._mark(previous)
+                self._mark(current)
+        for command in self._previous[len(self._current) :]:
+            self._mark(command)
+        for command in self._current[len(self._previous) :]:
+            self._mark(command)
+
     def present(self):
         self.last_render_us = 0
         if self._current == self._previous:
             return
         started = ticks_us()
-        for previous, current in zip(self._previous, self._current):
-            if previous != current:
-                self._mark(previous)
-                self._mark(current)
-        for command in self._previous[len(self._current):]:
-            self._mark(command)
-        for command in self._current[len(self._previous):]:
-            self._mark(command)
+        self._mark_changed_commands()
 
         for row in range(self.ROWS):
             offset = row * self.COLUMNS

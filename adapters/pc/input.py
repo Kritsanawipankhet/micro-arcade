@@ -1,10 +1,12 @@
+from typing import ClassVar
+
 import pygame
 
 from contracts.input import Input
 
 
 class PCInput(Input):
-    KEY_ACTIONS = {
+    KEY_ACTIONS: ClassVar[dict[int, str]] = {
         pygame.K_UP: "up",
         pygame.K_DOWN: "down",
         pygame.K_LEFT: "left",
